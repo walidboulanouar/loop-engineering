@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loop Engineering</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0d1117;
+      --surface:    #161b22;
+      --surface2:   #1c2128;
+      --border:     #30363d;
+      --text:       #e6edf3;
+      --muted:      #8b949e;
+      --accent:     #58a6ff;
+      --accent-dim: rgba(88, 166, 255, 0.10);
+      --green:      #3fb950;
+      --mono: "SF Mono", "Cascadia Code", "Fira Code", Consolas, "Liberation Mono", monospace;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --radius: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- NAV ---- */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 17, 23, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 52px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-inner::-webkit-scrollbar { display: none; }
+
+    .nav-brand {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+      white-space: nowrap;
+      margin-right: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    nav a:not(.nav-brand) {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: color 0.15s, background 0.15s;
+    }
+    nav a:not(.nav-brand):hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    /* ---- LAYOUT ---- */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ---- HERO ---- */
+    .hero {
+      padding: 80px 0 68px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(30px, 5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 28px;
+      color: var(--text);
+    }
+
+    .hero-desc {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 800px;
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+    .hero-desc + .hero-desc { margin-bottom: 0; }
+    .hero-desc strong { color: var(--text); font-weight: 600; }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 44px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 24px;
+      min-width: 120px;
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ---- SECTIONS ---- */
+    section {
+      padding: 76px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type { border-bottom: none; }
+
+    .section-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .section-desc {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 720px;
+      margin-bottom: 36px;
+      line-height: 1.75;
+    }
+
+    /* ---- DIAGRAM BLOCK ---- */
+    .diagram-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      overflow-x: auto;
+    }
+
+    /* ---- CODE BLOCK ---- */
+    .code-block-wrap {
+      margin-top: 36px;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 9px 16px;
+    }
+
+    .code-lang {
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      font-size: 12px;
+      font-family: var(--font);
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .copy-btn:hover { color: var(--text); background: var(--surface); border-color: var(--muted); }
+    .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+    pre.code-block {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    /* ---- TABLE ---- */
+    .table-wrap {
+      margin-top: 40px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 18px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+
+    tbody td {
+      padding: 14px 18px;
+      vertical-align: top;
+      line-height: 1.65;
+    }
+    tbody td:first-child { font-weight: 500; width: 42%; }
+    tbody td:last-child { color: var(--muted); }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      background: var(--surface);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* ---- RULES LIST ---- */
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 4px;
+    }
+
+    .rules-list li {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .rule-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      border: 1px solid rgba(88, 166, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 1px;
+    }
+
+    .rule-text {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+    .rule-text strong { color: var(--text); font-weight: 600; }
+
+    /* ---- FOOTER ---- */
+    footer {
+      padding: 44px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .footer-link {
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .footer-link:hover { color: var(--accent); }
+
+    .footer-sep {
+      display: inline-block;
+      margin: 0 14px;
+      color: var(--border);
+    }
+
+    .footer-note {
+      font-size: 13px;
+      color: var(--border);
+    }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 680px) {
+      .container { padding: 0 16px; }
+      .nav-inner { padding: 0 16px; }
+      .hero { padding: 52px 0 44px; }
+      section { padding: 52px 0; }
+      .hero-stats { gap: 10px; }
+      .stat { padding: 12px 16px; }
+      .diagram-wrap { padding: 20px 10px; }
+      tbody td:first-child { width: auto; }
+    }
+
+    /* ---- MERMAID CENTERING ---- */
+    .mermaid { display: flex; justify-content: center; }
+    .mermaid svg { max-width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#top" class="nav-brand">Loop Engineering</a>
+    <a href="#section-1">1. Full Loop</a>
+    <a href="#section-2">2. Callback</a>
+    <a href="#section-3">3. Review</a>
+    <a href="#section-4">4. Failures</a>
+    <a href="#section-5">5. File Contract</a>
+    <a href="#rules">Rules</a>
+  </div>
+</nav>
+
+<div id="top" class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <p class="eyebrow">Agent Orchestration Pattern</p>
+    <h1>Loop Engineering</h1>
+    <p class="hero-desc">
+      Run a fleet of Claude Code agents from one orchestrator session, in a plain terminal
+      multiplexer, with no framework, no queue service, and no polling. Plans live in git,
+      reviews are adversarial, and finished workers wake the orchestrator by typing into its
+      terminal.
+    </p>
+    <p class="hero-desc" style="margin-top:16px;">
+      The orchestrator picks the next lever from data, writes a plan folder
+      (<code>plans/&lt;name&gt;/PLAN.md</code>) and commits it, then sends one line to a worker
+      pane over the terminal multiplexer CLI. The worker does the work, writes
+      <code>RESULT.md</code> into the same folder, and as its
+      <strong>last action types <code>WORKER-DONE X: &lt;status&gt;</code> into the
+      orchestrator's own terminal and presses enter</strong>. That message arrives as a user
+      prompt, so the orchestrator wakes instantly, harvests the result, logs the change as a bet
+      in a ledger (baseline + check-by date), and immediately re-tasks the idle worker.
+      Nobody polls anything.
+    </p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-value">28</div>
+        <div class="stat-label">dispatch cycles</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">~100</div>
+        <div class="stat-label">reviewed changes</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">1</div>
+        <div class="stat-label">overnight shift</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">0</div>
+        <div class="stat-label">polling loops</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+  <section id="section-1">
+    <p class="section-num">Section 01</p>
+    <h2>The Full Loop</h2>
+    <p class="section-desc">
+      One orchestrator on the strongest model plans, commits, dispatches, and logs.
+      Workers on a fast model execute inside their own panes. The loop is driven entirely
+      by worker callbacks - no timer, no watcher process.
+    </p>
+    <div class="diagram-wrap" id="d1"></div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="section-2">
+    <p class="section-num">Section 02</p>
+    <h2>The Callback Trick</h2>
+    <p class="section-desc">
+      The orchestrator never polls. Each worker prompt ends with an instruction to re-prompt the
+      orchestrator's own Claude Code session through cmux when finished. The worker literally
+      types into the orchestrator's terminal. The callback text is one line: plan name + status.
+      The real payload always lives in the plan folder's markdown files.
+    </p>
+    <div class="diagram-wrap" id="d2"></div>
+
+    <div class="code-block-wrap">
+      <div class="code-header">
+        <span class="code-lang">bash - worker callback footer</span>
+        <button class="copy-btn" data-target="callback-code">Copy</button>
+      </div>
+      <pre class="code-block" id="callback-code">cmux send --workspace workspace:8 --surface surface:22 \
+  "WORKER-DONE &lt;plan&gt;: &lt;status&gt;"
+cmux send-key --workspace workspace:8 --surface surface:22 enter</pre>
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="section-3">
+    <p class="section-num">Section 03</p>
+    <h2>The Review Layer</h2>
+    <p class="section-desc">
+      A worker never reviews its own work. In production, adversarial review caught fabricated
+      benchmark variants, a 43% fabrication rate in generated summaries, wrong pricing tiers,
+      and a booking button pointing at the wrong calendar URL.
+    </p>
+    <div class="diagram-wrap" id="d3"></div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="section-4">
+    <p class="section-num">Section 04</p>
+    <h2>Failure Handling</h2>
+    <p class="section-desc">
+      Ground truth is never the screen. The sessions registry and the workers' JSONL transcripts
+      decide who is busy, who died, and what was delivered. Screen reads lie when panes are
+      hidden or the terminal restarts.
+    </p>
+    <div class="diagram-wrap" id="d4"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Failure mode</th>
+            <th>Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Terminal restart renumbers every pane</td>
+            <td>Re-map with <code>cmux tree</code>, interrupt misrouted agents with escape, re-dispatch</td>
+          </tr>
+          <tr>
+            <td>Worker session dies silently on an API error</td>
+            <td>Registry shows idle + no RESULT file: reassign the plan to another worker</td>
+          </tr>
+          <tr>
+            <td>Worker context window fills mid-task</td>
+            <td><code>/exit</code>, relaunch fresh, resend the one-line prompt (the plan folder has everything)</td>
+          </tr>
+          <tr>
+            <td>Sends into the wrong pane after a restart</td>
+            <td>Verify every dispatch by grepping the worker's transcript for the plan name</td>
+          </tr>
+          <tr>
+            <td>Multiplexer UI thread freezes entirely</td>
+            <td>Fall back to headless <code>claude -p</code> workers; task notifications replace callbacks</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="section-5">
+    <p class="section-num">Section 05</p>
+    <h2>The File Contract</h2>
+    <p class="section-desc">
+      Plans live in git. Every plan folder is the contract, the backup location, and the audit
+      trail. Re-dispatching after any failure is trivial because state is on disk, not in a
+      conversation.
+    </p>
+    <div class="diagram-wrap" id="d5"></div>
+  </section>
+
+  <!-- RULES -->
+  <section id="rules">
+    <p class="section-num">Key Rules</p>
+    <h2>What Makes It Work</h2>
+    <p class="section-desc">Six rules that prevent the common failure modes and keep the loop honest.</p>
+    <ul class="rules-list">
+      <li>
+        <span class="rule-num">1</span>
+        <p class="rule-text">
+          <strong>One plan folder per task.</strong> The prompt only says "read PLAN.md and
+          execute it exactly" plus the callback footer. Prompts stay short; specs live in git.
+        </p>
+      </li>
+      <li>
+        <span class="rule-num">2</span>
+        <p class="rule-text">
+          <strong>Cheap workers, expensive orchestrator.</strong> Workers run Sonnet with
+          <code>--dangerously-skip-permissions</code>; the orchestrator is the only expensive
+          model and only plans, verifies, and integrates.
+        </p>
+      </li>
+      <li>
+        <span class="rule-num">3</span>
+        <p class="rule-text">
+          <strong>Every worker prompt ends with the callback.</strong>
+          <code>cmux send --workspace workspace:8 --surface surface:22 "WORKER-DONE &lt;plan&gt;: &lt;status&gt;"</code>
+          then <code>cmux send-key ... enter</code>. Blocked workers send
+          <code>WORKER-BLOCKED</code> instead.
+        </p>
+      </li>
+      <li>
+        <span class="rule-num">4</span>
+        <p class="rule-text">
+          <strong>Verify every dispatch.</strong> Grep the worker's transcript for the plan name.
+          cmux sends can time out yet deliver, or succeed into the wrong pane after a restart
+          renumbers surfaces.
+        </p>
+      </li>
+      <li>
+        <span class="rule-num">5</span>
+        <p class="rule-text">
+          <strong>Shared working tree.</strong> No worker ever switches branches; all commits
+          ride the current branch and a single PR the human merges.
+        </p>
+      </li>
+      <li>
+        <span class="rule-num">6</span>
+        <p class="rule-text">
+          <strong>Every non-trivial change gets a ledger entry</strong> with a measured baseline
+          and a check-by date, so a future session verifies whether the bet paid off.
+        </p>
+      </li>
+    </ul>
+  </section>
+
+</div>
+
+<footer>
+  <div class="container">
+    <a href="https://github.com/walidboulanouar/loop-engineering" class="footer-link" target="_blank" rel="noopener">
+      github.com/walidboulanouar/loop-engineering
+    </a>
+    <span class="footer-sep">|</span>
+    <span class="footer-note">MIT licensed. Built with Claude Code.</span>
+  </div>
+</footer>
+
+<!-- Mermaid diagrams injected via JS to avoid HTML-parsing the diagram source -->
+<script>
+  const DIAGRAMS = {
+    d1: `flowchart TD
+    subgraph ORCH["ORCHESTRATOR -- Fable 5 @ workspace:8 / surface:22"]
+        A[Pick next lever from data] --> B[Write plan folder .ay/plans/NAME/PLAN.md]
+        B --> C[git commit the plan]
+        C --> D[Dispatch prompt via cmux CLI]
+        M[Harvest: read RESULT and REVIEW files] --> N[Log ledger entry: FIX-NNN + baseline + check-by]
+        N --> O[git commit artifacts + IndexNow if posts changed]
+        O --> A
+    end
+
+    subgraph DISPATCH["Dispatch mechanics"]
+        D --> D1[cmux select-workspace -- reattach hidden surface]
+        D1 --> D2["cmux send --workspace N --surface S 'Next task: read .ay/plans/NAME/PLAN.md...'"]
+        D2 --> D3[cmux send-key enter]
+        D3 --> D4[Verify delivery: grep worker transcript for the plan name]
+        D4 -- not delivered --> D2
+    end
+
+    subgraph WORKER["WORKER -- Sonnet 4.6, bypass permissions, own cmux pane"]
+        W1[Read PLAN.md] --> W2[Execute: DB edits / code / audit -- backups first]
+        W2 --> W3[Write RESULT.md or AUDIT.md into the same plan folder]
+        W3 --> W4["CALLBACK as last action: type WORKER-DONE into orchestrator terminal"]
+    end
+
+    D4 -- delivered --> W1
+    W4 -- wakes orchestrator as a user message --> M`,
+
+    d2: `sequenceDiagram
+    participant O as Orchestrator (ws8/s22)
+    participant C as cmux socket
+    participant W as Worker (wsN/sS)
+
+    O->>C: send "Next task: read .ay/plans/X/PLAN.md ... + callback"
+    C->>W: text lands in worker input box
+    O->>C: send-key enter
+    C->>W: prompt submits, worker starts
+    Note over O: Orchestrator ends its turn. No polling. No watcher loop.
+    W->>W: executes plan, writes RESULT.md
+    W->>C: send "WORKER-DONE X: status" to ws8/s22
+    W->>C: send-key enter
+    C->>O: message arrives as a USER PROMPT -- orchestrator wakes instantly
+    O->>O: harvest RESULT.md, update ledger, commit
+    O->>C: dispatch next task to the now-idle worker`,
+
+    d3: `flowchart LR
+    F[Fixer worker applies change and writes RESULT.md] --> R[Different worker reviews adversarially]
+    R --> V{Verdict in REVIEW.md}
+    V -- CLEAN --> L[Orchestrator logs ledger entry with baseline + check-by date]
+    V -- NEEDS FIXES --> F2[Fix cycle dispatched to a third worker]
+    F2 --> R2[Re-verify] --> L`,
+
+    d4: `flowchart TD
+    S[Send appears OK] --> V{Transcript grep: did the prompt land?}
+    V -- yes --> OK[Worker busy per ~/.claude sessions registry]
+    V -- no --> D{Diagnose via read-screen}
+    D -- context full --> R1["/exit, relaunch claude --model sonnet --dangerously-skip-permissions, resend task"]
+    D -- worker died silently --> R2[Reassign plan to another worker -- tell dead worker: do NOT resume]
+    D -- surface IDs remapped after cmux restart --> R3[cmux tree to remap, interrupt misrouted agents, redispatch]
+    D -- ghost suggestion or queued message --> R4[Escape, resend text yourself -- never press enter on text you did not send]`,
+
+    d5: `flowchart LR
+    subgraph PLAN[".ay/plans/NAME/"]
+        P1[PLAN.md -- task spec, gates, rules]
+        P2[backups: pre-edit copies of every touched file]
+        P3[RESULT.md / AUDIT.md / REVIEW.md -- worker outputs]
+    end
+    subgraph TRACK[".ay/tracking/"]
+        T1[ASSUMPTIONS-LEDGER.md -- every change is a bet: baseline + check-by + status]
+        T2[PENDING.md / HANDOFFS.md -- owner decisions + session handoffs]
+    end
+    subgraph PROTO[".ay/plans/ (shared)"]
+        R0[WORKER-PROTOCOL.md -- standing rules including the callback]
+        R1[CRO-DATA.md / MEASUREMENT.md -- shared data snapshots]
+    end
+    P3 --> T1
+    P1 -.references.-> R0`
+  };
+
+  // Inject raw text into each container BEFORE mermaid loads
+  for (const [id, src] of Object.entries(DIAGRAMS)) {
+    const el = document.getElementById(id);
+    const pre = document.createElement('pre');
+    pre.className = 'mermaid';
+    pre.textContent = src;
+    el.appendChild(pre);
+  }
+</script>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      background:           '#0d1117',
+      mainBkg:              '#1c2128',
+      nodeBorder:           '#30363d',
+      clusterBkg:           '#161b22',
+      clusterBorder:        '#30363d',
+      titleColor:           '#e6edf3',
+      edgeLabelBackground:  '#161b22',
+      primaryColor:         '#1c2128',
+      primaryTextColor:     '#e6edf3',
+      primaryBorderColor:   '#30363d',
+      lineColor:            '#8b949e',
+      secondaryColor:       '#1c2128',
+      tertiaryColor:        '#0d1117',
+      fontFamily:           '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
+      fontSize:             '13px',
+    }
+  });
+</script>
+
+<script>
+  // Copy button
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pre = document.getElementById(btn.dataset.target);
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.textContent).then(() => {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+      }).catch(() => {
+        // fallback for non-secure contexts
+        const range = document.createRange();
+        range.selectNode(pre);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        document.execCommand('copy');
+        window.getSelection().removeAllRanges();
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
