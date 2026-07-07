@@ -10,8 +10,8 @@ This repo documents the technique and ships the working toolkit: a Claude Code s
 terminal), plus the protocol files and diagrams from a production deployment that ran
 28 dispatch cycles and ~100 reviewed changes in one overnight shift.
 
-**Read the full visual breakdown: [docs/index.html](docs/index.html) (open in a browser)
-or [docs/DIAGRAMS.md](docs/DIAGRAMS.md) (mermaid source).**
+**Live visual breakdown: [walidboulanouar.github.io/loop-engineering](https://walidboulanouar.github.io/loop-engineering/)**
+(source: [docs/index.html](docs/index.html) / mermaid: [docs/DIAGRAMS.md](docs/DIAGRAMS.md))
 
 ## The loop in one paragraph
 
